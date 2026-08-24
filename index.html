@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Trivia Política de la Calidad - Geolink SF</title>
+  <style>
+    :root {
+      --geolink-orange: #F27A21;
+      --geolink-blue: #1E3A8A;
+      --geolink-light-blue: #3B82F6;
+      --bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text: #0F172A;
+      --text-muted: #6B7280;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --error: #B91C1C;
+      --error-bg: #FEE2E2;
+      --border: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      border-top: 6px solid var(--geolink-orange);
+    }
+
+    .header { background: #FFFFFF; padding: 20px 16px 15px 16px; text-align: center; border-bottom: 2px solid #F1F5F9; }
+    .logo-container { width: 100%; max-width: 240px; margin: 0 auto 8px auto; display: flex; justify-content: center; align-items: center; }
+    .logo-container svg { width: 100%; height: auto; display: block; }
+    .header h1 { font-size: 18px; color: var(--geolink-blue); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .content { padding: 20px 16px; }
+    .form-group { margin-bottom: 16px; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--geolink-blue);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      font-size: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: #FAFAFA;
+      color: var(--text);
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--geolink-orange);
+      background-color: #FFFFFF;
+    }
+
+    .btn {
+      width: 100%;
+      height: 52px;
+      background-color: var(--geolink-orange);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 4px 12px rgba(242, 122, 33, 0.25);
+    }
+
+    .btn:disabled { background-color: #9CA3AF; box-shadow: none; }
+
+    .quiz-card { display: none; }
+    .question-title { font-size: 16px; font-weight: 700; color: var(--geolink-blue); margin-bottom: 15px; line-height: 1.4; }
+    .option-btn { background: #F8FAFC; border: 2px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; cursor: pointer; text-align: left; font-size: 14px; width: 100%; color: var(--text); }
+    .option-btn.correct-selected { background: var(--success-bg) !important; border-color: var(--success) !important; color: var(--success) !important; font-weight: bold; }
+    .option-btn.wrong-selected { background: var(--error-bg) !important; border-color: var(--error) !important; color: var(--error) !important; }
+    .option-btn.correct-highlight { background: var(--success-bg) !important; border-color: var(--success) !important; color: var(--success) !important; font-weight: bold; }
+
+    .feedback-box { display: none; margin-top: 15px; padding: 14px; border-radius: 8px; font-size: 13px; line-height: 1.4; }
+    .feedback-box.correct { background: var(--success-bg); border-left: 5px solid var(--success); color: #14532D; }
+    .feedback-box.wrong { background: var(--error-bg); border-left: 5px solid var(--error); color: #7F1D1D; }
+
+    .progress-bar { height: 6px; background: #E2E8F0; width: 100%; margin-bottom: 20px; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--geolink-blue); width: 0%; transition: width 0.3s; }
+
+    .result-card { display: none; text-align: center; }
+    .score-badge { font-size: 36px; font-weight: 800; color: var(--geolink-orange); margin: 15px 0; }
+    #status { margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div class="logo-container">
+        <svg id="Capa_1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 404.75 224">
+          <style>
+            .st0 { fill: #303b89; }
+            .st1 { fill: #f0842c; }
+          </style>
+          <rect class="st0" x="198.92" y="14.21" width="2.48" height="379.98" transform="translate(-4.04 404.35) rotate(-90)"/>
+          <g>
+            <path class="st0" d="M226.49,99.92c-9.03-2.51-23.01-2.64-32.27-2.35l-29.26.93c-2.77.09-5.39.99-8.23-.13,4.48-3.88,9.1-6.49,14.08-9.19,26.65-14.43,61.33-23.14,91.35-28.26-2.32,3.46-5.38,4.82-7.73,7.57-7.63,6.56-14.65,13.48-21.08,21.23-2.72,3.28-5.04,6.29-6.87,10.2Z"/>
+            <path class="st1" d="M256.34,125.08c.4.48.57,1,.52,1.21s-.7.4-1.06.12c-18.7-14.65-39.89-19.56-63.52-16.48-17.34,2.26-36.8,3.7-52.96-4.08-19.04-9.17-21.61-28.47-17-47.05.38,6,.09,11.51,1.67,17.15,3.85,14.83,13.26,23.49,28.29,26.4,7.03,1.36,13.81,1.1,21,.5,11.63-.97,22.88-1.48,34.47-.77,19.56,1.2,35.93,7.58,48.6,23Z"/>
+            <path class="st1" d="M273.39,139.09c-1.21,1.5-1.95,3.25-3.75,3.24,21.09-30.24,16.36-70.71-10.61-95.28-.44-.4-.64-.93-.72-1.65l6.3-11.17c30.74,27.25,34.91,72.61,8.79,104.86Z"/>
+            <path class="st1" d="M219.71,28.83c-29.73-4.1-58.51,10.34-73.11,36.22-1.9,3.36-2.99,6.69-5.27,10.11,9.17-41.71,51.35-67.78,92.99-57.02-5.12,1.38-9.86,3.68-12.45,8.49-.45.84-.3,2.45-2.16,2.19Z"/>
+            <path class="st0" d="M246.19,125.37c-1.59-.19-2.83-.95-4.55-1.54-12.58-4.34-25.87-5.35-39.15-3.1-11.01,1.87-21.47,3.32-32.68,3.68-5.04.16-9.98-.31-15.04-.8-24.41-2.38-41.85-16.12-39.99-42.16,3.8,21.7,22.51,34.27,43.37,36.5,24.66,2.64,38.3-5.14,62.44-2.49,8.2.9,18.79,4.01,25.6,9.91Z"/>
+            <path class="st1" d="M237.57,60.92c-25.18,4.17-52.94,15.81-74.38,28.54-1.6.95-2.74,3.04-5.16,2.44,21.22-18.51,39.62-28.55,65.62-38.97,1.23-.49,2.53-.43,3.55.39,3.33,2.68,7.1,4.13,10.37,7.6Z"/>
+            <g>
+              <path class="st0" d="M246.4,48.98c-1.31-4.07-.47-8.03-1.33-12.39l-11.98,4.78c-3.89-3.74-7.62-7.28-11.25-11.56,7.23-4.08,5.67-1.99,12.43,1.49l33.46-13.65c2.75-1.12,5.73-1.65,8.39-.54,1.16.49,1.36,1.71,1.33,2.59-.15,4.67-12.1,7.17-14.74,9.73-4.36,4.79-6.22,11.54-10.24,16.57-1.31,1.64-3.86,1.93-6.06,2.98Z"/>
+              <path class="st0" d="M252.82,21.97l-10.89,4.67c-1.37-1.03-2.26-2.49-2.99-4.41,11.42-5.47,4.35-2.08,15.03-1.85-.08.5-.43,1.28-1.15,1.59Z"/>
+            </g>
+          </g>
+          <g>
+            <path class="st1" d="M302.38,189.72c-1.18-.9-2.01-1.75-1.25-3.16,1.13-2.1,1.89-4.34,3.43-6.55,4.78,3.62,9.64,6.74,15.49,7.75,4.92.86,13.1.57,14.72-4.96,1.78-6.1-4.76-8.91-9.61-10.37-7.14-2.14-17.81-4.39-20.5-12.29-3.07-9.04,1.75-17.51,10.86-20.13,9.69-2.79,20.37-1.03,29.07,4.43-.74,3.14-2.14,5.51-3.65,8.19-7.49-2.76-10.03-5.19-18.57-4.78-2.81.13-5.98.78-7.3,3.57-1.69,3.58.54,7.17,3.94,8.88,6.83,3.43,17.56,4.33,22.9,10.1,3.75,4.05,4.57,9.66,2.85,15.03-1.46,4.54-5.28,8.19-10.53,9.98-10.79,3.68-22.61,1.3-31.84-5.69Z"/>
+            <path class="st1" d="M30.06,185.79c7.53,4.51,17.2,3.43,24.23-1.21l.15-15.92c2.77-.29,5.29-.27,8.24.01l-.07,21.14c-12.55,8.95-30.03,10.53-42.25.31-7.83-6.54-11.58-16.29-10-26.57,1.39-9.11,7.3-17.45,16.43-21.59,11.81-5.36,26-3.51,36.14,4.82-1.55,2.62-3.11,4.2-4.61,6.24-.5.68-1.59.36-2.14-.1-5.95-4.93-13.62-6.71-21.11-4.81-8.25,2.09-13.97,8.74-15.16,16.66-1.27,8.38,2.45,16.41,10.15,21.02Z"/>
+            <path class="st1" d="M286.7,196.51c-3.94.48-7.31.28-10.83.07l-12.74-19.65c-2.36,2.37-5.83,4.68-7.17,7.62-1.34,3.79.34,8.07-.57,12.02-2.98.18-6.11.36-9.14-.11v-60.51c3.28-.26,6.09-.34,9.26.07l.21,36.25,19.33-19c2.98-.82,6.77-.4,10.24.07l-13.94,14.71c-.58.61-1.05,1.07-1.22,1.66-.28,1.02.31,1.56.86,2.41l15.73,24.39Z"/>
+            <path class="st1" d="M86.34,189.42c5.58.8,10.52-1.08,14.69-4.61,1.89,1.79,5.91,4.46,3.77,6.31-6.14,5.32-14.19,7.03-22.19,5.47-7.29-1.42-13.02-6.1-15.47-13.16s-1.95-15.69,2.54-21.96c4.94-6.89,12.55-9.3,20.71-8.71,7.71.55,14.21,4.65,16.51,12.25,1.2,3.96,1.9,8.36,1.27,12.51-.15,1-1.92.9-2.65.9l-30.32.19c.91,5.75,5.22,9.96,11.15,10.81ZM99.89,171.56c.23-5.95-3.53-10.15-8.8-11.14-4.34-.81-8.86-.21-12.24,2.84-2.24,2.02-3.6,4.91-3.65,8.3h24.68Z"/>
+            <path class="st1" d="M387.26,164.64c.6,2.92.57,5.51-.12,8.32l-25.8.27-.13,23.29c-3.18.42-5.95.2-9.55.24l-.03-57.56,38.35-.04c.86,1.52.47,2.95.38,4.49,0,1.42.17,2.73-.63,4.09l-28.22.16-.06,16.63,25.8.12Z"/>
+            <path class="st1" d="M134.93,197.14c-7.19.07-13.96-1.97-18.5-7.51-6.95-8.48-7.07-21.24.08-29.67,5.03-5.93,12.73-7.67,20.09-7.18,11.94.79,20.04,9.83,20.3,21.52.28,12.63-8.74,22.72-21.97,22.85ZM145.95,182.32c2.05-4.13,1.97-8.9.64-12.99-1.63-5.03-5.83-8.02-10.87-8.6-8.73-1.01-15.26,5.45-15.25,14.09,0,6.54,3.57,12.46,9.73,14.08s12.72-.48,15.75-6.57Z"/>
+            <path class="st1" d="M219.34,161.45c-7.05-.31-13.1,4.18-13.2,11.2l-.36,24.09-9.15-.1v-43.41c3.01-.43,6.04-.33,9.05-.17.75,2.48-.52,4.51.73,7.33,3.53-4.8,7.95-7.4,13.51-7.66,4.51-.21,9.16.26,12.82,3.14s5.52,7.49,5.55,12.24l.16,28.38c-3.2.41-5.97.31-9.26.13l-.17-25.76c-.04-5.4-4.18-9.17-9.67-9.41Z"/>
+            <rect class="st1" x="134.16" y="161.48" width="61.15" height="9.43" transform="translate(-1.78 330.59) rotate(-89.89)"/>
+            <rect class="st1" x="178.59" y="152.92" width="9.33" height="43.82"/>
+            <ellipse class="st1" cx="183.31" cy="140.31" rx="5.55" ry="5.54"/>
+          </g>
+        </svg>
+      </div>
+      <h1>Trivia de Política de la Calidad</h1>
+    </div>
+
+    <div class="content">
+      <div id="start-card">
+        <div class="form-group">
+          <label for="username">Nombre Completo del Colaborador:</label>
+          <input type="text" id="username" placeholder="Ej. Juan Pérez" autocomplete="off">
+        </div>
+        <button type="button" class="btn" onclick="iniciarTrivia()">Iniciar Trivia</button>
+      </div>
+
+      <div id="quiz-card" class="quiz-card">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="question-text" class="question-title"></div>
+        <div id="options-container"></div>
+        <div id="feedback" class="feedback-box"></div>
+        <button type="button" id="next-btn" class="btn" style="display:none; margin-top:15px;" onclick="siguientePregunta()">Siguiente Pregunta</button>
+      </div>
+
+      <div id="result-card" class="result-card">
+        <h2 style="color: var(--geolink-blue); font-size: 22px; margin-bottom: 8px;">¡Excelente Participación!</h2>
+        <p style="font-size: 14px; color: var(--text-muted); margin: 8px 0;">
+          Tus respuestas se registrarán automáticamente en el Sistema de Gestión de Calidad.
+        </p>
+
+        <div id="final-score" class="score-badge"></div>
+
+        <div style="background: #EFF6FF; border: 2px dashed var(--geolink-blue); border-radius: 12px; padding: 16px; margin: 16px 0;">
+          <p style="margin: 0; font-size: 15px; color: var(--geolink-blue); font-weight: 700;">
+            ¡Gracias por tu compromiso diario! ⚓✨
+          </p>
+          <p style="margin: 6px 0 0 0; font-size: 14px; color: var(--geolink-orange); font-weight: 700;">
+            Recuerda que cada uno de ustedes es el motor de Geolink SF.
+          </p>
+        </div>
+
+        <div id="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tu URL directa de backend en Google Apps Script
+    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwq-aSvzxP1RM9OnVsGoXB05gbW_uT_wnxJUnxQDK-9x6kEWMiqrs4lGgIKm4kAeAgMqQ/exec";
+
+    const preguntas = [
+      {
+        titulo: "Pregunta 1: El Corazón de nuestro Servicio",
+        pregunta: "¿Cuál es el compromiso principal de Transporte Internacional Geolink SF reflejado en nuestra Política de la Calidad al prestar servicios de aduana y logística?",
+        opciones: [
+          "A) Ser la empresa de transporte más barata de Venezuela.",
+          "B) Proporcionar soluciones profesionales, personalizadas, confiables y seguras para satisfacer a nuestros clientes.",
+          "C) Enfocarnos únicamente en el transporte de carga nacional."
+        ],
+        correcta: 1,
+        feedback: "Nuestra Política y Misión exigen que cada embarque sea una solución profesional, personalizada, confiable y segura. ¡Eso es lo que nos diferencia!"
+      },
+      {
+        titulo: "Pregunta 2: Nuestro Escudo contra Riesgos",
+        pregunta: "De acuerdo con nuestra Política de la Calidad, ¿qué compromisos asumimos para mantener la integridad de la cadena de suministro?",
+        opciones: [
+          "A) Cumplir con los horarios de oficina de Maiquetía y La Guaira.",
+          "B) Prevenir activamente delitos de corrupción, soborno, lavado de activos, narcotráfico u otras actividades ilícitas.",
+          "C) Comprar nuevos camiones cada año."
+        ],
+        correcta: 1,
+        feedback: "La seguridad de la cadena de suministro es vital. Estamos firmemente comprometidos en prevenir delitos de corrupción, lavado de activos y narcotráfico."
+      },
+      {
+        titulo: "Pregunta 3: Viviendo los Valores en el Día a Día",
+        pregunta: "Si mantienes al cliente informado en todo momento sobre el estado y ubicación de su mercancía, ¿cuál de los valores de Geolink SF estás aplicando?",
+        opciones: [
+          "A) Sinergia.",
+          "B) Proximidad.",
+          "C) Innovación."
+        ],
+        correcta: 1,
+        feedback: "¡Excelente! El valor de 'Proximidad' significa que identificamos como prioridad mantener informado al cliente en todo momento."
+      },
+      {
+        titulo: "Pregunta 4: La Meta del Cliente Feliz",
+        pregunta: "¿Cuál es la meta mínima que se ha propuesto Geolink SF en sus Objetivos de la Calidad para medir la satisfacción de los clientes externos?",
+        opciones: [
+          "A) Al menos un 70% de satisfacción.",
+          "B) Al menos un 80% de satisfacción.",
+          "C) El 100% de satisfacción sin excepción."
+        ],
+        correcta: 1,
+        feedback: "Nuestro primer Objetivo de la Calidad establece como meta lograr, al menos, un 80% de satisfacción en nuestros clientes externos."
+      },
+      {
+        titulo: "Pregunta 5: Cero Multas (¡Cero Errores!)",
+        pregunta: "¿Cuál es la meta mensual de Geolink SF respecto a los Costos de No Calidad por multas o sanciones derivadas de incumplimientos legales?",
+        opciones: [
+          "A) 5% del presupuesto mensual.",
+          "B) Un margen tolerable del 2%.",
+          "C) 0% (Asegurar que no se generen costos por multas o sanciones imputables a la operación).",
+          "D) El líder del proceso decide el porcentaje."
+        ],
+        correcta: 2,
+        feedback: "Para proteger la reputación y las finanzas de Geolink, la meta para multas y sanciones legales imputables a nuestras operaciones es estrictamente 0%. ¡La disciplina operativa en aduanas es clave!"
+      }
+    ];
+
+    let indiceActual = 0;
+    let puntaje = 0;
+    let nombreUsuario = "";
+    let respuestasUsuario = [];
+
+    function iniciarTrivia() {
+      const input = document.getElementById('username');
+      if (!input.value.trim()) { alert("Por favor ingresa tu nombre para registrar tu participación."); return; }
+      nombreUsuario = input.value.trim();
+      document.getElementById('start-card').style.display = 'none';
+      document.getElementById('quiz-card').style.display = 'block';
+      cargarPregunta();
+    }
+
+    function cargarPregunta() {
+      const q = preguntas[indiceActual];
+      document.getElementById('progress').style.width = ((indiceActual / preguntas.length) * 100) + '%';
+      document.getElementById('question-text').innerText = q.titulo + "\n" + q.pregunta;
+
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      const feedback = document.getElementById('feedback');
+      feedback.style.display = 'none';
+      feedback.className = 'feedback-box';
+
+      document.getElementById('next-btn').style.display = 'none';
+
+      q.opciones.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => seleccionarRespuesta(idx);
+        container.appendChild(btn);
+      });
+    }
+
+    function seleccionarRespuesta(indiceSeleccionado) {
+      const q = preguntas[indiceActual];
+      const btns = document.querySelectorAll('.option-btn');
+      btns.forEach(btn => btn.disabled = true);
+
+      const feedback = document.getElementById('feedback');
+      const esCorrecta = (indiceSeleccionado === q.correcta);
+      respuestasUsuario.push(esCorrecta);
+
+      if (esCorrecta) {
+        puntaje++;
+        btns[indiceSeleccionado].classList.add('correct-selected');
+        feedback.className = 'feedback-box correct';
+        feedback.innerHTML = `<strong>¡Correcto!</strong><br>${q.feedback}`;
+      } else {
+        btns[indiceSeleccionado].classList.add('wrong-selected');
+        btns[q.correcta].classList.add('correct-highlight');
+        feedback.className = 'feedback-box wrong';
+        feedback.innerHTML = `<strong>Respuesta incorrecta.</strong><br>La opción correcta era: <em>${q.opciones[q.correcta]}</em><br><br>${q.feedback}`;
+      }
+
+      feedback.style.display = 'block';
+      document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function siguientePregunta() {
+      indiceActual++;
+      if (indiceActual < preguntas.length) {
+        cargarPregunta();
+      } else {
+        mostrarResultado();
+      }
+    }
+
+    function mostrarResultado() {
+      document.getElementById('quiz-card').style.display = 'none';
+      document.getElementById('result-card').style.display = 'block';
+      document.getElementById('final-score').innerText = `${puntaje} / ${preguntas.length}`;
+
+      const statusDiv = document.getElementById('status');
+      statusDiv.style.display = 'block';
+      statusDiv.style.backgroundColor = '#E0E7FF';
+      statusDiv.style.color = '#3730A3';
+      statusDiv.innerText = '⏳ Guardando resultados en Google Sheets...';
+
+      const payload = {
+        nombre: nombreUsuario,
+        puntaje: puntaje,
+        total: preguntas.length,
+        respuestas: respuestasUsuario
+      };
+
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        statusDiv.style.backgroundColor = '#D1FAE5';
+        statusDiv.style.color = '#065F46';
+        statusDiv.innerText = '✅ ¡Respuestas guardadas con éxito!';
+      })
+      .catch(err => {
+        statusDiv.style.backgroundColor = '#FEE2E2';
+        statusDiv.style.color = '#991B1B';
+        statusDiv.innerText = '❌ Error de conexión al guardar.';
+      });
+    }
+  </script>
+</body>
+</html>
